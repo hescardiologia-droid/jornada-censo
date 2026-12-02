@@ -2091,9 +2091,12 @@
     return '<w:r><w:rPr><w:rFonts w:ascii="Arial" w:cs="Arial" w:eastAsia="Arial" w:hAnsi="Arial"/><w:color w:val="000000"/><w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr><w:t xml:space="preserve">' + xml(t) + '</w:t></w:r>';
   }
   /** Filas del censo de un día: [fecha, hospital, expediente, nombre, edad, sexo] */
+  // Las consultas externas son de este hospital: en el censo de compra salen con el nombre del hospital.
+  const HOSPITAL_PROPIO = 'Hospital Nacional de El Salvador';
+  function hospitalCenso(x) { return /^consulta externa de /i.test(String(x || '').trim()) ? HOSPITAL_PROPIO : x; }
   function filasCenso(pacientes) {
     return pacientes.map(function (f) {
-      return [fechaCorta(fechaEstudio(f)), f.hospital, f.expediente, f.nombre, f.edad === '' ? '' : String(Number(f.edad)), f.sexo ? f.sexo.charAt(0).toUpperCase() : ''];
+      return [fechaCorta(fechaEstudio(f)), hospitalCenso(f.hospital), f.expediente, f.nombre, f.edad === '' ? '' : String(Number(f.edad)), f.sexo ? f.sexo.charAt(0).toUpperCase() : ''];
     });
   }
   /** Documento Word del censo de UN día y UN médico. */
