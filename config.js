@@ -4,7 +4,7 @@
 // LUGAR_ESTUDIO:     dónde debe presentarse el paciente para el ecocardiograma (va en el mensaje de la cita).
 // INDICACIONES_CITA: texto opcional que se agrega al mensaje de la cita (qué llevar…). Vacío = no se agrega nada.
 window.APP_CONFIG = {
-  API_URL: 'PEGAR_AQUI_LA_URL_DE_LA_API_DE_GESTION',
+  API_URL: 'https://script.google.com/macros/s/AKfycbz2L17fxBNS9oWGulMhurTYZFveI4K20I2RHkbVZJk-LAtNyX7jp7jKhtXyLEmKlnC67Q/exec',
   NOMBRE_SERVICIO: 'Servicio de Cardiología',
   LUGAR_ESTUDIO: 'Hospital Nacional El Salvador, Sala de Rx Central',
   INDICACIONES_CITA: ''
