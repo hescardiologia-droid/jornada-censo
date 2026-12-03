@@ -11,6 +11,7 @@
   const DIAS_INICIALES = 60;
   const NOMBRE_SERVICIO = CFG.NOMBRE_SERVICIO || 'Servicio de Cardiología';
   const INDICACIONES_CITA = String(CFG.INDICACIONES_CITA || '').trim();
+  const LUGAR_ESTUDIO = String(CFG.LUGAR_ESTUDIO === undefined ? 'Hospital Nacional El Salvador, Sala de Rx Central' : CFG.LUGAR_ESTUDIO).trim();
 
   const ESTUDIO = 'Ecocardiograma';
   const OTRO = 'Otro';
@@ -735,7 +736,7 @@
   function mensajeCita(f, paraPaciente) {
     return [paraPaciente ? 'Buen día. ' + NOMBRE_SERVICIO + ' le informa su cita de ecocardiograma:' : NOMBRE_SERVICIO + ' – cita de ecocardiograma',
       'Paciente: ' + f.nombre + ' (exp. ' + f.expediente + ')',
-      paraPaciente ? null : 'Hospital: ' + f.hospital,
+      LUGAR_ESTUDIO ? 'Lugar donde debe presentarse: ' + LUGAR_ESTUDIO : null,
       'Fecha: ' + fechaLarga(f.cita_fecha),
       'Hora: ' + hora12(f.cita_hora),
       'Médico: ' + f.cita_medico,
@@ -2643,34 +2644,6 @@
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { /* sin modo offline */ }); });
   }
 
-  /* ---- Entrada directa desde SIC (inicio de sesión único) ----
-     SIC abre esta app con #pase=…: el pase se borra de la dirección al instante y se canjea por una sesión normal.
-     La plataforma decide con su propia hoja si la persona está activa y qué rol tiene. */
-  const paseSIC = (function () {
-    const m = /^#pase=([A-Za-z0-9_\-.]+)/.exec(location.hash);
-    if (!m) return '';
-    try { history.replaceState(null, '', location.pathname + location.search + '#/'); } catch (e) { /* navegador antiguo */ }
-    return m[1];
-  })();
-  if (paseSIC) {
-    $app.textContent = '';
-    $app.appendChild(h('p', { class: 'cargando-inicial' }, 'Entrando desde SIC…'));
-    guardarToken('');
-    api('sso.canjear', { pase: paseSIC }).then(function (r) {
-      S.token = r.token;
-      S.usuario = r.usuario;
-      guardarToken(r.token);
-      return Promise.resolve(iniciar()).catch(function (e) {
-        if (e.code === 'SESION') return;
-        if (e.code === 'RED') pintarAcceso(e.message); else cerrarSesion(e.message);
-      });
-    }, function (e) {
-      S.token = '';
-      S.usuario = null;
-      pintarAcceso('No se pudo entrar directamente desde SIC: ' + e.message + ' Ingrese con su usuario y contraseña de esta plataforma.');
-    });
-  } else {
-    S.token = leerToken();
-    if (S.token) { $app.textContent = ''; $app.appendChild(h('p', { class: 'cargando-inicial' }, 'Cargando…')); iniciar(); } else pintarAcceso();
-  }
+  S.token = leerToken();
+  if (S.token) { $app.textContent = ''; $app.appendChild(h('p', { class: 'cargando-inicial' }, 'Cargando…')); iniciar(); } else pintarAcceso();
 })();
